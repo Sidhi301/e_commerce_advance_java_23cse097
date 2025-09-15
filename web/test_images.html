@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Loading Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .image-test {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .image-item {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .test-image {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>E-Commerce Image Loading Test</h1>
+    
+    <div class="test-container">
+        <h3>Test 1: Existing Images</h3>
+        <p>These should load successfully from your images/products directory:</p>
+        <div class="image-test">
+            <div class="image-item">
+                <img src="images/products/lenevo.jpg" alt="Lenovo Laptop" class="test-image"
+                     onerror="this.src='images/products/placeholder.svg'; this.onerror=null; updateStatus(this, 'error');"
+                     onload="updateStatus(this, 'success');">
+                <div>Lenovo Laptop</div>
+                <div class="status" id="status-1">Loading...</div>
+            </div>
+            
+            <div class="image-item">
+                <img src="images/products/laptop1.jpg" alt="HP Laptop" class="test-image"
+                     onerror="this.src='images/products/placeholder.svg'; this.onerror=null; updateStatus(this, 'error');"
+                     onload="updateStatus(this, 'success');">
+                <div>HP Laptop</div>
+                <div class="status" id="status-2">Loading...</div>
+            </div>
+            
+            <div class="image-item">
+                <img src="images/products/black.jpeg" alt="T-Shirt" class="test-image"
+                     onerror="this.src='images/products/placeholder.svg'; this.onerror=null; updateStatus(this, 'error');"
+                     onload="updateStatus(this, 'success');">
+                <div>T-Shirt</div>
+                <div class="status" id="status-3">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h3>Test 2: Missing Images (Fallback Test)</h3>
+        <p>These should show the placeholder image:</p>
+        <div class="image-test">
+            <div class="image-item">
+                <img src="images/products/nonexistent1.jpg" alt="Missing Image 1" class="test-image"
+                     onerror="this.src='images/products/placeholder.svg'; this.onerror=null; updateStatus(this, 'fallback');"
+                     onload="updateStatus(this, 'success');">
+                <div>Missing Image 1</div>
+                <div class="status" id="status-4">Loading...</div>
+            </div>
+            
+            <div class="image-item">
+                <img src="images/products/nonexistent2.jpg" alt="Missing Image 2" class="test-image"
+                     onerror="this.src='images/products/placeholder.svg'; this.onerror=null; updateStatus(this, 'fallback');"
+                     onload="updateStatus(this, 'success');">
+                <div>Missing Image 2</div>
+                <div class="status" id="status-5">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h3>Test 3: Placeholder Image Direct Load</h3>
+        <p>This should show the placeholder directly:</p>
+        <div class="image-test">
+            <div class="image-item">
+                <img src="images/products/placeholder.svg" alt="Placeholder" class="test-image"
+                     onerror="updateStatus(this, 'error');"
+                     onload="updateStatus(this, 'success');">
+                <div>Placeholder SVG</div>
+                <div class="status" id="status-6">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-container">
+        <h3>Test Results Summary</h3>
+        <div id="summary">
+            <p>Loading test results...</p>
+        </div>
+    </div>
+    
+    <script>
+        let testResults = {
+            success: 0,
+            error: 0,
+            fallback: 0
+        };
+        
+        function updateStatus(img, status) {
+            const statusEl = img.nextElementSibling.nextElementSibling;
+            
+            switch(status) {
+                case 'success':
+                    statusEl.textContent = 'Loaded Successfully';
+                    statusEl.className = 'status success';
+                    testResults.success++;
+                    break;
+                case 'error':
+                    statusEl.textContent = 'Failed to Load';
+                    statusEl.className = 'status error';
+                    testResults.error++;
+                    break;
+                case 'fallback':
+                    statusEl.textContent = 'Fallback Used';
+                    statusEl.className = 'status success';
+                    testResults.fallback++;
+                    break;
+            }
+            
+            updateSummary();
+        }
+        
+        function updateSummary() {
+            const total = testResults.success + testResults.error + testResults.fallback;
+            const summary = document.getElementById('summary');
+            
+            if (total >= 6) { // All tests completed
+                const successfulTests = testResults.success + testResults.fallback;
+                summary.innerHTML = `
+                    <h4>Final Results:</h4>
+                    <p><strong>Successfully Loaded:</strong> ${testResults.success}</p>
+                    <p><strong>Used Fallback:</strong> ${testResults.fallback}</p>
+                    <p><strong>Failed:</strong> ${testResults.error}</p>
+                    <p><strong>Overall Success Rate:</strong> ${((successfulTests / total) * 100).toFixed(1)}%</p>
+                    ${testResults.error === 0 ? 
+                        '<p style="color: green; font-weight: bold;">✅ All image loading tests passed!</p>' : 
+                        '<p style="color: red; font-weight: bold;">❌ Some images failed to load. Check file paths and permissions.</p>'
+                    }
+                `;
+            }
+        }
+        
+        // Auto-refresh every 30 seconds to re-test
+        let autoRefresh = false;
+        
+        function toggleAutoRefresh() {
+            autoRefresh = !autoRefresh;
+            if (autoRefresh) {
+                setTimeout(() => {
+                    if (autoRefresh) location.reload();
+                }, 30000);
+            }
+        }
+        
+        // Add refresh button
+        document.addEventListener('DOMContentLoaded', function() {
+            const refreshBtn = document.createElement('button');
+            refreshBtn.textContent = 'Refresh Tests';
+            refreshBtn.style.cssText = 'padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 20px 0;';
+            refreshBtn.onclick = () => location.reload();
+            document.body.appendChild(refreshBtn);
+        });
+    </script>
+</body>
+</html>
